@@ -1,0 +1,9 @@
+configurations.maybeCreate("default")
+// 自动注册本目录下的 *.aar（升级 aar 只需替换二进制，不必改本文件）
+fileTree(dir: '.', include: '*.aar').each { aar ->
+    artifacts.add("default", aar)
+}
+
+task clean(type: Delete) {
+    delete project.buildDir
+}

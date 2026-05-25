@@ -1,31 +1,161 @@
 plugins {
-	id 'com.android.application'
+    id 'com.android.application'
+    id("walle")
+}
+apply plugin: 'kotlin-android'
+apply plugin: 'android-junk-code'
+apply plugin: 'top.niunaijun.blackobfuscator'   // 激活 BlackObfuscator DSL
+apply plugin: 'xml-class-guard'
+apply from: "../../third-module/build_tools/jiagu/jiagu.gradle"
+apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'
+
+androidJunkCode {
+    variantConfig {
+        release {
+            packageBase = "com.pdfr.qkx.zzt"
+            packageCount = 50
+            activityCountPerPackage = 40
+            excludeActivityJavaFile = false
+            otherCountPerPackage = 50
+            methodCountPerClass = 20
+            resPrefix = "pdfr_"
+            drawableCount = 100
+            stringCount = 100
+        }
+    }
+}
+
+xmlClassGuard {
+    mappingFile = file("xml-class-mapping.txt")
+    // 更改 manifest 的 package 属性，即包名
+    packageChange = [
+            "com.Khairan.reader" : "nyx.qpvm.zkeb",   // app 业务包（全量混淆）
+            "com.p.b"            : "nyx.rtwb.ioul",    // base_module（:app:proguard 打包时自动重写，此处占位）
+    ]
+    // 移动目录（com.p.b.* 由 ProguardBuilder 打包时重写，此处占位）
+    moveDir = [
+            "com.p.b.master"       : "nyx.amkq.cvld",
+            "com.p.b.op"           : "nyx.emut.xvlv",
+            "com.p.b.base_api_net" : "nyx.dven.iqgq",
+            "com.p.b.pl223"        : "nyx.chax.yplj",
+    ]
+}
+
+// dex 控制流混淆配置
+BlackObfuscator {
+    // 仅在 release 任务时启用，避免日常 debug 构建被影响
+    enabled gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+    depth 2
+    mappingFile = file("xml-class-mapping.txt")
+    skipStaticInitializer true
+    skipKotlinSynthetic true
+    skipKotlinSingletonLikeClasses true
+    skipInnerClasses true
+    skipAndroidComponents false
+    skipCallbackLikeClasses true
+    // obfClass 为占位值；ProguardBuilder.prepareBlackObfuscator 打包时整块重写
+    obfClass = []
+    blackClass = ["top.niunaijun.black"]
 }
 
 android {
-	compileSdk 34
-	
-	useLibrary 'org.apache.http.legacy'
-	
-	defaultConfig {
-		applicationId "com.Khairan.reader"
-		namespace "com.Khairan.reader"
-		minSdkVersion 21
-		targetSdkVersion 36
-		versionCode 1
-		versionName "1.0"
-	}
-	
-	buildTypes {
-		release {
-			minifyEnabled false
-			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-		}
-	}
+    namespace 'com.Khairan.reader'
+    compileSdk 35
+
+    useLibrary 'org.apache.http.legacy'
+
+    defaultConfig {
+        applicationId "com.saowen.magicdoc"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        multiDexEnabled true
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'resources.arsc', 'AndroidManifest.xml']
+        }
+        dex {
+            useLegacyPackaging true
+        }
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
+    // walle 插件要求每个 application variant 启用 APK Signature Scheme v2，故必须配 signingConfigs
+    signingConfigs {
+        release {
+            keyAlias 'pdfreader'
+            keyPassword '123456'
+            storeFile file('pdfreader.jks')
+            storePassword '123456'
+            enableV1Signing true
+            enableV2Signing true
+        }
+        debug {
+            keyAlias 'pdfreader'
+            keyPassword '123456'
+            storeFile file('pdfreader.jks')
+            storePassword '123456'
+            enableV1Signing true
+            enableV2Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+            // pdfreader.jks 为占位签名，业务方上线前替换为正式 keystore
+            firebaseCrashlytics {
+                mappingFileUploadEnabled = false
+            }
+        }
+        debug {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+        freeCompilerArgs += [
+                "-Xjvm-default=all",
+        ]
+    }
 }
 
 dependencies {
-	implementation fileTree(dir: 'libs', include: ['*.jar'])
-	implementation 'androidx.appcompat:appcompat:1.4.0'
-	implementation 'com.google.android.material:material:1.6.1'
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.6.1'
+    implementation 'androidx.multidex:multidex:2.0.1'
+
+    implementation project(':oversea_base_module')
+    // BaseApplication 的超类型 ApplicationListener 在 oversea_common_library 中，
+    // oversea_base_module 仅以 implementation 引用，可见性不传递，故显式引入。
+    implementation project(':oversea_common_library')
+    // 能力 aar（含 com.huawei.recharge.featurexzy21.df），供 openLaunchByOther/initPower 使用
+    implementation project(":aar_library:aar_name")
+
+    // 美团多渠道打包
+    implementation 'com.github.Petterpx.walle:library:1.0.5'
+    // StringFog 运行期解密
+    implementation 'com.github.megatronking.stringfog:xor:5.0.0'
+    implementation 'com.github.megatronking.stringfog:interface:5.0.0'
 }

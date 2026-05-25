@@ -1,0 +1,28 @@
+plugins {
+    id 'java'
+}
+
+sourceSets {
+    main {
+        // third-module 位于 PDFReader 同级目录(/Users/flyun/Hong/third-module),
+        // 故 buildSrc 用 ../../third-module 引用(比项目内写法多一级 ../)
+        java.srcDir '../../third-module/build_tools/blackobfuscator_plugin/src'
+        resources.srcDir '../../third-module/build_tools/blackobfuscator_plugin/resources'
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+    mavenLocal()
+    maven { url "https://jitpack.io" }
+}
+
+dependencies {
+    implementation 'com.github.megatronking.stringfog:interface:5.0.0'
+    implementation gradleApi()
+    implementation('com.github.CodingGay.BlackObfuscator:dex-tools:2.1') {
+        exclude group: 'com.google.guava', module: 'guava'
+    }
+    implementation 'com.google.guava:guava:32.0.1-jre'
+}

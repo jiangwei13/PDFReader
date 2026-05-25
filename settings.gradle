@@ -1,1 +1,77 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url "https://jitpack.io" }
+        maven { url "https://artifact.bytedance.com/repository/pangle" }
+        maven { url 'https://developer.huawei.com/repo' }
+        maven { url 'https://developer.hihonor.com/repo' }
+        // Anythink(Core) / Bigo
+        maven { url "https://jfrog.anythinktech.com/artifactory/overseas_sdk" }
+        // Ironsource
+        maven { url "https://android-sdk.is.com/" }
+        // Mintegral
+        maven { url "https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea" }
+        maven { url "https://jfrog.anythinktech.com/artifactory/debugger" }
+        // Chartboost
+        maven { url "https://cboost.jfrog.io/artifactory/chartboost-ads" }
+        maven { url "https://cboost.jfrog.io/artifactory/chartboost-mediation" }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url "https://jitpack.io" }
+        maven { url "https://artifact.bytedance.com/repository/pangle" }
+        maven { url 'https://developer.huawei.com/repo' }
+        maven { url 'https://developer.hihonor.com/repo' }
+        flatDir { dirs 'libs' }
+        // Anythink(Core) / Bigo
+        maven { url "https://jfrog.anythinktech.com/artifactory/overseas_sdk" }
+        // Ironsource
+        maven { url "https://android-sdk.is.com/" }
+        // Pangle
+        maven { url "https://artifact.bytedance.com/repository/pangle" }
+        // Huawei
+        maven { url "https://developer.huawei.com/repo/" }
+        // Mintegral
+        maven { url "https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea" }
+        maven { url "https://jfrog.anythinktech.com/artifactory/debugger" }
+        // Chartboost
+        maven { url "https://cboost.jfrog.io/artifactory/chartboost-ads" }
+        maven {
+            name "Chartboost Mediation’s maven repo"
+            url "https://cboost.jfrog.io/artifactory/chartboost-mediation"
+        }
+    }
+}
+
+rootProject.name = "PDFReader"
 include ':app'
+
+include(':oversea_base_module')
+project(':oversea_base_module').projectDir = file('../oversea_base_module')
+
+include(':oversea_common_library')
+project(':oversea_common_library').projectDir = file('../oversea_base_module/oversea_common_library')
+
+include(':oversea_base_power')
+project(':oversea_base_power').projectDir = file('../oversea_base_module/oversea_base_power')
+
+// 混淆工具链(third-module 位于 PDFReader 同级目录，用 ../third-module 引用)
+include(':build_tools')
+project(':build_tools').projectDir = file('../third-module/build_tools/build_tools')
+
+include ':aar_library:aar_name'

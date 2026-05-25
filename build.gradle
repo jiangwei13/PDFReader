@@ -1,23 +1,46 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        jcenter()
+    ext {
+        kotlin_version = '2.1.0'
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.2.2'
-        classpath 'com.google.gms:google-services:4.4.2'
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
+        classpath 'com.github.megatronking.stringfog:gradle-plugin:5.2.0'
+        // 选用加解密算法库，默认实现了 xor 算法
+        classpath 'com.github.megatronking.stringfog:xor:5.0.0'
+
+        classpath 'com.android.tools.build:gradle:8.7.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "org.jetbrains.kotlin:kotlin-android-extensions:$kotlin_version"
+        // android-junk-code 1.3.4 的 group 为 io.github.qq549631030
+        classpath "io.github.qq549631030:android-junk-code:1.3.4"
+        classpath "com.github.liujingxing:XmlClassGuard:1.2.5"
+        // Compose Compiler
+        classpath "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:$kotlin_version"
+
+        classpath 'com.github.Petterpx.walle:plugin:1.0.5'
+        // 注：BlackObfuscator 使用本地 buildSrc 插件，已移除远程 classpath 防止冲突
     }
 }
 
+plugins {
+    id 'com.android.application' version '8.7.0' apply false
+    id 'com.android.library' version '8.7.0' apply false
+    id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
+    id("com.google.gms.google-services") version "4.4.4" apply false
+    id("com.google.firebase.crashlytics") version "3.0.6" apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version "2.1.0" apply false
+}
+
+// 提供 oversea_base_module 子模块（oversea_common_library 等）defaultConfig 所需的 ext.appConfig
+// 值沿用模板，PDFReader 上线前由业务方替换为自己的隐私协议/接口/广告 ID
+apply from: "config.gradle"
+
 allprojects {
-    repositories {
-        google()
-        mavenCentral()
-        jcenter()
+    // 解决 mac M1 芯片上注解处理器的 sqlite-jdbc 兼容问题
+    configurations.all {
+        resolutionStrategy {
+            force 'org.xerial:sqlite-jdbc:3.34.0'
+        }
     }
 }
 

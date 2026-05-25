@@ -79,3 +79,6 @@ lint/tmp/
 
 # Kotlin
 .kotlin/
+
+# 预编译能力 aar 需入库（覆盖上面的 *.aar 全局忽略；其 build/ 产物仍被忽略）
+!aar_library/aar_name/*.aar

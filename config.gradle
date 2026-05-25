@@ -1,0 +1,45 @@
+ext{
+    android = [
+            versionCode      : 4,
+            versionName      : "1.0.4"
+    ]
+    dependencies = [
+
+    ]
+
+    appConfig = [
+
+            //TODO 隐私协议
+            "privacyUrl": "",
+            "userUrl"   : "",
+            "VERSIONNAME":android.versionName,
+
+            //TODO 接口环境  日志log开关
+            "logSwitch"    : false,
+
+            "ad_LiveTime":"2025-12-06 10:00:00",
+            "ad_huawei_LiveTime":"2025-12-06 10:00:00",
+
+            "HOST":"",
+            "DEBUG_APPID":"",
+            "RELEASE_APPID":"",
+            "DEBUG_SSK":"",
+            "RELEASE_SSK":"",
+            "isDebug":"false",
+            "buglyId":"",
+            "Admob_AppId":"ca-app-pub-1589775842977386~2029736308",
+
+            "umID":"",
+
+            //TODO 第三方广告SDK ID
+            "TOPON_APPID"           : "h691eb23982b34", //正式 topOne Id
+            "TOPON_APPKEY"          : "abb325d6a80de9f580f2f41dc6a825556", //正式 topOne key
+            "TradPlus_ID"           : "CB94948BA3CBE894EB0558B1E3FFE211",// 测试
+            "AF_APP_KEY"            : "",//appsflyer： XXUDmA5EdsBAiNsrXBzPiY
+            "ADJUST_TOKEN"          : "",
+            "APPID"                 : "",
+            "FISRT_SPLASH"          : "",
+            "FIRST_REWORD" : " "
+    ]
+
+}
